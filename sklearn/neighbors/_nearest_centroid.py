@@ -228,9 +228,9 @@ class NearestCentroid(
                 self.centroids_[cur_class] = X[center_mask].mean(axis=0)
 
         # Compute within-class std_dev with unshrunked centroids
-        variance = np.array(X - self.centroids_[y_ind], copy=False) ** 2
-        self.within_class_std_dev_ = np.array(
-            np.sqrt(variance.sum(axis=0) / (n_samples - n_classes)), copy=False
+        variance = np.asarray(X - self.centroids_[y_ind]) ** 2
+        self.within_class_std_dev_ = np.asarray(
+            np.sqrt(variance.sum(axis=0) / (n_samples - n_classes))
         )
         if any(self.within_class_std_dev_ == 0):
             warnings.warn(
@@ -252,9 +252,7 @@ class NearestCentroid(
         s = self.within_class_std_dev_ + np.median(self.within_class_std_dev_)
         mm = m.reshape(len(m), 1)  # Reshape to allow broadcasting.
         ms = mm * s
-        self.deviations_ = np.array(
-            (self.centroids_ - dataset_centroid_) / ms, copy=False
-        )
+        self.deviations_ = np.asarray((self.centroids_ - dataset_centroid_) / ms)
         # Soft thresholding: if the deviation crosses 0 during shrinking,
         # it becomes zero.
         if self.shrink_threshold:
@@ -264,7 +262,7 @@ class NearestCentroid(
             self.deviations_ *= signs
             # Now adjust the centroids using the deviation
             msd = ms * self.deviations_
-            self.centroids_ = np.array(dataset_centroid_ + msd, copy=False)
+            self.centroids_ = np.asarray(dataset_centroid_ + msd)
         return self
 
     def predict(self, X):
